@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        #spinner { display: none; }
+    </style>
+</head>
+<body class="bg-light d-flex justify-content-center align-items-center vh-100">
+
+    <div class="card shadow-lg p-4 text-center" style="width: 22rem;">
+        <h4 class="mb-3">{{ location }}</h4>
+
+        <!-- Spinner -->
+        <div id="spinner" class="spinner-border text-primary mx-auto" role="status"></div>
+
+        <!-- Weather Data -->
+        <div id="weather-data" style="display:none;">
+            <h5 id="status" class="mb-2"></h5>
+            <p class="mb-1"><strong>🌡 Temperature:</strong> <span id="temperature"></span> °C</p>
+            <p><strong>💧 Humidity:</strong> <span id="humidity"></span> %</p>
+        </div>
+    </div>
+
+    <script>
+        async function fetchWeather() {
+            document.getElementById("spinner").style.display = "block";
+            document.getElementById("weather-data").style.display = "none";
+
+            try {
+                const response = await fetch("/api/weather");
+                const data = await response.json();
+
+                document.getElementById("status").textContent = data.status;
+                document.getElementById("temperature").textContent = data.temperature;
+                document.getElementById("humidity").textContent = data.humidity;
+
+                document.getElementById("spinner").style.display = "none";
+                document.getElementById("weather-data").style.display = "block";
+            } catch (err) {
+                console.error("Error fetching weather:", err);
+            }
+        }
+
+        // Fetch first time
+        fetchWeather();
+
+        // Refresh every 10 seconds
+        setInterval(fetchWeather, 10000);
+    </script>
+
+</body>
+</html>
